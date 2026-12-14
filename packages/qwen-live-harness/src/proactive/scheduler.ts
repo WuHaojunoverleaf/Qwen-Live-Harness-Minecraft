@@ -931,8 +931,10 @@ export class ProactiveScheduler implements ProactiveSchedulerControl {
         cooldownUntil: this.repeats.get(delivering.taskId)!.cooldownUntil,
         awaitingFalse: delivering.monitorMode === 'event',
       });
-      this.clearTaskEvidence(delivering.taskId);
-      this.monitors.get(delivering.taskId)?.resetPendingCapture();
+      if (delivering.monitorMode !== 'always') {
+        this.clearTaskEvidence(delivering.taskId);
+        this.monitors.get(delivering.taskId)?.resetPendingCapture();
+      }
       this.debug('proactive.buffer_reset', {
         taskId: delivering.taskId,
         generation: delivering.generation,

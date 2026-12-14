@@ -1059,10 +1059,18 @@ export class DashScopeRealtimeMonitor implements ProactiveRealtimeMonitor {
         }
       } else {
         if (images.length < this.chunkImageFrames) return undefined;
-        images = images.slice(0, this.chunkImageFrames);
+        images = images.slice(-this.chunkImageFrames);
         endAt = images.at(-1)!.capturedAt;
         startAt = images[0]!.capturedAt - 1_000 / this.visionFps;
-        for (const input of images) consumedImages.add(input.sequence);
+        const lastSequence = images.at(-1)!.sequence;
+        for (const input of this.recentInputs) {
+          if (
+            input.modality === 'vision' &&
+            input.sequence <= lastSequence
+          ) {
+            consumedImages.add(input.sequence);
+          }
+        }
       }
     }
 
